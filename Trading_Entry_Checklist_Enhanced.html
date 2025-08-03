@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Trading Entry Checklist</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+            padding: 30px;
+            color: #2f3640;
+        }
+        .container {
+            max-width: 800px;
+            background: #ffffff;
+            margin: auto;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: #273c75;
+            margin-bottom: 30px;
+        }
+        .checklist-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        label {
+            flex: 1;
+        }
+        select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #dcdde1;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f1f2f6;
+            border-left: 6px solid #00a8ff;
+        }
+        .result p {
+            margin: 5px 0;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        button {
+            background-color: #00a8ff;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto 0;
+        }
+        button:hover {
+            background-color: #0097e6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Trading Entry Checklist</h1>
+
+    <form id="checklistForm">
+        <div id="checklistContainer"></div>
+        <button type="button" onclick="calculateResult()">Hitung Hasil</button>
+    </form>
+
+    <div class="result" id="resultBox" style="display:none;">
+        <p>✅ Persentase Checklist Sesuai: <span id="percent"></span>%</p>
+        <p>🎯 Kategori Setup: <span id="category"></span></p>
+        <p>📊 Rekomendasi Risk: <span id="risk"></span></p>
+    </div>
+</div>
+
+<script>
+    const checklistQuestions = [
+        "Apakah saya dalam kondisi fisik & mental yang prima saat akan entry?",
+        "Apakah saya sadar bahwa market bersifat dinamis dan tidak bisa saya kontrol?",
+        "Apakah saya siap untuk tidak entry jika tidak ada peluang valid?",
+        "Apakah arah trend di H1/H4 sudah jelas dan saya tidak melawannya?",
+        "Apakah trend dikonfirmasi oleh EMA 21/34 atau trendline valid?",
+        "Apakah harga berada di area momentum (S/R klasik, dinamis, harmonik, atau pattern)?",
+        "Apakah area tersebut diamati sesuai sistem di TF M15/H1?",
+        "Apakah ada sinyal konfirmasi (Stochastic 5,3,3 / MFI 14 / candlestick momentum)?",
+        "Apakah SL saya ≤ 100 pips dan R:R minimal 1:2?",
+        "Apakah saya menggunakan risk per trade sesuai aturan (1% normal, 0.5% saat High News)?",
+        "Apakah total risiko semua posisi hari ini ≤ 2%?",
+        "Apakah drawdown minggu ini belum melebihi 10%?",
+        "Apakah entry karena setup valid, bukan karena emosi, berita, atau tekanan?",
+        "Apakah saya berkomitmen untuk tidak mengubah posisi setelah entry (Set & Forget)?"
+    ];
+
+    const checklistContainer = document.getElementById("checklistContainer");
+
+    checklistQuestions.forEach((q, i) => {
+        const div = document.createElement("div");
+        div.className = "checklist-item";
+        div.innerHTML = `
+            <label for="q${i}">${q}</label>
+            <select id="q${i}">
+                <option value="none">--</option>
+                <option value="1">✓</option>
+                <option value="0">✗</option>
+            </select>
+        `;
+        checklistContainer.appendChild(div);
+    });
+
+    function calculateResult() {
+        let total = checklistQuestions.length;
+        let passed = 0;
+
+        checklistQuestions.forEach((_, i) => {
+            const val = document.getElementById("q" + i).value;
+            if (val === "1") passed++;
+        });
+
+        const percent = Math.round((passed / total) * 100);
+        let category = "B";
+        let risk = "NO TRADE";
+
+        if (percent === 100) {
+            category = "A+";
+            risk = "Risk 1–2%";
+        } else if (percent >= 85) {
+            category = "A";
+            risk = "Risk 0.5–1%";
+        }
+
+        document.getElementById("percent").textContent = percent;
+        document.getElementById("category").textContent = category;
+        document.getElementById("risk").textContent = risk;
+        document.getElementById("resultBox").style.display = "block";
+    }
+</script>
+
+</body>
+</html>
